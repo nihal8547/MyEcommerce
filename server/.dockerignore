@@ -1,0 +1,22 @@
+node_modules
+npm-debug.log*
+
+# runtime data lives in Docker volumes, never in the image
+data
+uploads
+*.db
+*.db-wal
+*.db-shm
+
+# secrets
+.env
+.env.*
+
+# not needed in production image
+test
+Dockerfile
+.dockerignore
+.git
+.gitignore
+*.md
+.DS_Store

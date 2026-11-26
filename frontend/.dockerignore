@@ -1,0 +1,20 @@
+node_modules
+npm-debug.log*
+
+# build output is created inside the image
+.nuxt
+.output
+.nitro
+.cache
+dist
+
+# secrets
+.env
+.env.*
+
+Dockerfile
+.dockerignore
+.git
+.gitignore
+*.md
+.DS_Store

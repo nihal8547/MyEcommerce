@@ -9,6 +9,7 @@ const { logout, user } = useAuth()
       <NuxtLink to="/admin">Dashboard</NuxtLink>
       <NuxtLink to="/admin/products">Products</NuxtLink>
       <NuxtLink to="/admin/categories">Categories</NuxtLink>
+      <NuxtLink to="/admin/banners">Banners</NuxtLink>
       <NuxtLink to="/admin/orders">Orders</NuxtLink>
       <div style="flex:1" />
       <NuxtLink to="/">← View store</NuxtLink>

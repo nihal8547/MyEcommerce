@@ -3,11 +3,9 @@ const bcrypt = require('bcryptjs');
 const db = require('./db');
 const { slugify } = require('./middleware');
 
-// Placeholder images are inline SVGs (no external hosting needed). Replace them from Admin > Products.
-function art(label, c1, c2) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><text x="300" y="320" font-family="Arial,sans-serif" font-size="46" font-weight="700" fill="rgba(255,255,255,.92)" text-anchor="middle">${label}</text></svg>`;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-}
+// Sample images are real files in server/public/assets (served at /assets/...).
+// Regenerate them with: node scripts/generate-images.js. Replace anything from the Admin panel.
+const productImage = (slug) => `/assets/products/${slug}.svg`;
 
 const categories = ['Electronics', 'Fashion', 'Home & Living', 'Beauty'];
 
@@ -26,6 +24,19 @@ const products = [
   ['Oud Perfume 50ml', 'Beauty', 199, null, 35, 1, 'Rich long-lasting oud fragrance with amber and musk notes.', '#422006', '#a16207'],
 ];
 
+const banners = [
+  ['Latest Electronics', 'Headphones, smart watches and speakers at unbeatable prices.', '/assets/banners/banner-electronics.svg', '/products?category=electronics', 'Shop electronics'],
+  ['Style That Moves', 'Bags, sneakers and everyday fashion for the whole season.', '/assets/banners/banner-fashion.svg', '/products?category=fashion', 'Shop fashion'],
+  ['Beauty & Home', 'Signature fragrances, skincare and cosy home essentials.', '/assets/banners/banner-beauty-home.svg', '/products?category=beauty', 'Shop beauty'],
+];
+
+function seedBanners() {
+  if (db.prepare('SELECT COUNT(*) AS n FROM banners').get().n > 0) return;
+  const ins = db.prepare('INSERT INTO banners (title, subtitle, image, link, button_text, sort_order) VALUES (?, ?, ?, ?, ?, ?)');
+  banners.forEach((b, i) => ins.run(...b, i));
+  console.log('Sample banners seeded');
+}
+
 function ensureSeed() {
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@shop.com').toLowerCase();
   if (!db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail)) {
@@ -36,6 +47,12 @@ function ensureSeed() {
     );
     console.log(`Admin created: ${adminEmail}`);
   }
+
+  seedBanners();
+
+  // Upgrade databases created by the first version (inline gradient placeholders -> image files).
+  const upd = db.prepare("UPDATE products SET image = ? WHERE slug = ? AND image LIKE 'data:image/svg+xml%'");
+  for (const [title] of products) upd.run(productImage(slugify(title)), slugify(title));
 
   if (db.prepare('SELECT COUNT(*) AS n FROM products').get().n > 0) return;
 
@@ -48,7 +65,7 @@ function ensureSeed() {
   );
   db.transaction(() => {
     for (const [title, cat, price, cmp, stock, featured, desc, c1, c2] of products) {
-      insProd.run(title, slugify(title), desc, price, cmp, art(title.split(' ').slice(0, 2).join(' '), c1, c2), cat, stock, featured);
+      insProd.run(title, slugify(title), desc, price, cmp, productImage(slugify(title)), cat, stock, featured);
     }
   })();
   console.log('Sample catalog seeded');

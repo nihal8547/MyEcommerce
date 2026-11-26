@@ -3,11 +3,13 @@ const { api } = useApi()
 const { data: featured } = await useAsyncData('featured', () => api('/products?featured=1&limit=8'))
 const { data: cats } = await useAsyncData('cats', () => api('/categories'))
 const { data: latest } = await useAsyncData('latest', () => api('/products?limit=4'))
+const { data: banners } = await useAsyncData('banners', () => api('/banners'))
 </script>
 
 <template>
   <div>
-    <section class="hero">
+    <BannerSlider v-if="banners?.items.length" :banners="banners.items" />
+    <section v-else class="hero">
       <h1>Everything you love, delivered fast.</h1>
       <p>Discover electronics, fashion, home and beauty essentials at great prices.</p>
       <NuxtLink to="/products" class="btn">Shop now →</NuxtLink>

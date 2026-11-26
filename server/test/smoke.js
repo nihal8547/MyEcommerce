@@ -88,6 +88,30 @@ const server = app.listen(0, async () => {
     r = await call('DELETE', `/products/${pid}`, null, adminToken);
     assert.equal(r.status, 200);
 
+    // banners & images
+    r = await call('GET', '/banners');
+    assert.equal(r.data.items.length, 3, 'seeded 3 banners');
+    const all = (await call('GET', '/products?limit=60')).data.items;
+    assert.ok(all.every((p) => p.image.startsWith('/assets/products/')), 'all products use image files');
+    for (const url of [r.data.items[0].image, all[0].image]) {
+      const img = await fetch(`http://localhost:${server.address().port}${url}`);
+      assert.equal(img.status, 200, `static image ${url}`);
+      assert.match(img.headers.get('content-type'), /svg/);
+    }
+    r = await call('POST', '/banners', { title: 'X', image: '/a.png' }, custToken);
+    assert.equal(r.status, 403);
+    r = await call('POST', '/banners', { title: 'Sale', image: '/assets/banners/banner-fashion.svg', link: '/products', sort_order: 9 }, adminToken);
+    assert.equal(r.status, 201);
+    const bid = r.data.banner.id;
+    r = await call('POST', '/banners', { title: '', image: '' }, adminToken);
+    assert.equal(r.status, 400);
+    r = await call('PUT', `/banners/${bid}`, { active: false }, adminToken);
+    assert.equal(r.data.banner.active, 0);
+    assert.equal((await call('GET', '/banners')).data.items.length, 3, 'inactive hidden from public');
+    assert.equal((await call('GET', '/banners/admin/all', null, adminToken)).data.items.length, 4);
+    r = await call('DELETE', `/banners/${bid}`, null, adminToken);
+    assert.equal(r.status, 200);
+
     console.log('All backend tests passed ✔');
     server.close();
     process.exit(0);

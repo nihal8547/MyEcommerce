@@ -17,7 +17,7 @@ export const useApi = () => {
     }
   }
 
-  const assetUrl = (u?: string | null) => (!u ? '' : u.startsWith('/uploads') ? cfg.apiBase + u : u)
+  const assetUrl = (u?: string | null) => (!u ? '' : u.startsWith('/uploads') || u.startsWith('/assets') ? cfg.apiBase + u : u)
 
   return { api, assetUrl, apiBase: cfg.apiBase }
 }

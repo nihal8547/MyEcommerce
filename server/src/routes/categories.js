@@ -22,6 +22,19 @@ router.post('/', requireAdmin, (req, res) => {
   res.status(201).json({ category: db.prepare('SELECT * FROM categories WHERE id = ?').get(info.lastInsertRowid) });
 });
 
+router.put('/:id', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const name = String((req.body || {}).name || '').trim();
+  if (!name) return res.status(400).json({ error: 'Name is required' });
+  const existing = db.prepare('SELECT id FROM categories WHERE id = ?').get(id);
+  if (!existing) return res.status(404).json({ error: 'Category not found' });
+  const conflict = db.prepare('SELECT id FROM categories WHERE name = ? AND id != ?').get(name, id);
+  if (conflict) return res.status(409).json({ error: 'Category already exists' });
+  const slug = uniqueSlug('categories', name, id);
+  db.prepare('UPDATE categories SET name = ?, slug = ? WHERE id = ?').run(name, slug, id);
+  res.json({ category: db.prepare('SELECT * FROM categories WHERE id = ?').get(id) });
+});
+
 router.delete('/:id', requireAdmin, (req, res) => {
   const info = db.prepare('DELETE FROM categories WHERE id = ?').run(Number(req.params.id));
   if (!info.changes) return res.status(404).json({ error: 'Category not found' });

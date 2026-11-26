@@ -83,6 +83,33 @@ CREATE TABLE IF NOT EXISTS order_items (
   price REAL NOT NULL,
   quantity INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 `);
+
+// Seed default settings if empty
+const countSettings = db.prepare('SELECT COUNT(*) AS c FROM settings').get().c;
+if (countSettings === 0) {
+  const defaults = {
+    store_name: 'TOYBOX',
+    store_tagline: 'Premium Toys & Playthings',
+    announcement_text: '🚚 Free Qatar Delivery on orders > QAR 200 • 💵 Cash on Delivery • 🛡️ 100% Child-Safe',
+    announcement_active: '1',
+    support_phone: '+974 4400 1234',
+    support_whatsapp: '+974 5511 2233',
+    support_email: 'support@toybox.qa',
+    store_address: 'Al Waab St, Doha, Qatar',
+    free_shipping_over: '200',
+    shipping_flat: '15',
+    currency: 'QAR'
+  };
+  const ins = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)');
+  for (const [k, v] of Object.entries(defaults)) {
+    ins.run(k, v);
+  }
+}
 
 module.exports = db;

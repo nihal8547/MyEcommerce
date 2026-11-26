@@ -6,7 +6,7 @@ const count = computed(() => props.banners.length)
 let timer: ReturnType<typeof setInterval> | null = null
 
 const go = (i: number) => { current.value = (i + count.value) % count.value }
-function start() { stop(); if (count.value > 1) timer = setInterval(() => go(current.value + 1), 5000) }
+function start() { stop(); if (count.value > 1) timer = setInterval(() => go(current.value + 1), 6000) }
 function stop() { if (timer) clearInterval(timer); timer = null }
 onMounted(start)
 onBeforeUnmount(stop)
@@ -16,13 +16,16 @@ onBeforeUnmount(stop)
   <section v-if="count" class="slider" @mouseenter="stop" @mouseleave="start">
     <div class="slides" :style="{ transform: `translateX(-${current * 100}%)` }">
       <div v-for="b in banners" :key="b.id" class="slide" :style="{ backgroundImage: `url(${assetUrl(b.image)})` }">
+        <div class="slide-overlay"></div>
         <div class="slide-text">
+          <span class="slide-tag">Curated Drop</span>
           <h2>{{ b.title }}</h2>
           <p>{{ b.subtitle }}</p>
           <NuxtLink :to="b.link" class="btn">{{ b.button_text }} →</NuxtLink>
         </div>
       </div>
     </div>
+    
     <template v-if="count > 1">
       <button class="arrow left" aria-label="Previous" @click="go(current - 1)">‹</button>
       <button class="arrow right" aria-label="Next" @click="go(current + 1)">›</button>
@@ -34,19 +37,131 @@ onBeforeUnmount(stop)
 </template>
 
 <style scoped>
-.slider { position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 40px; aspect-ratio: 8 / 3; min-height: 220px; background: #1e1b4b; }
-.slides { display: flex; height: 100%; transition: transform .6s ease; }
-.slide { flex: 0 0 100%; height: 100%; background-size: cover; background-position: center; display: flex; align-items: center; }
-.slide-text { color: #fff; padding: 0 56px; max-width: 52%; }
-.slide-text h2 { font-size: clamp(1.4rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 10px; text-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
-.slide-text p { font-size: clamp(.85rem, 1.6vw, 1.15rem); opacity: .92; margin-bottom: 20px; }
-.slide-text .btn { background: #fff; color: var(--brand); }
-.slide-text .btn:hover { background: #eef2ff; }
-.arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .85); font-size: 1.6rem; line-height: 1; cursor: pointer; }
-.arrow:hover { background: #fff; }
-.arrow.left { left: 14px; } .arrow.right { right: 14px; }
-.dots { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
-.dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .5); cursor: pointer; padding: 0; }
-.dots button.on { background: #fff; width: 26px; border-radius: 6px; }
-@media (max-width: 640px) { .slide-text { padding: 0 20px; max-width: 70%; } .slide-text p { display: none; } }
+.slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  margin-bottom: 28px;
+  aspect-ratio: 16 / 5.2;
+  min-height: 250px;
+  max-height: 360px;
+  background: #09090b;
+  box-shadow: var(--shadow-sm);
+}
+.slides {
+  display: flex;
+  height: 100%;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.slide {
+  flex: 0 0 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center right;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.slide-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(9, 9, 11, 0.88) 0%, rgba(9, 9, 11, 0.45) 55%, transparent 100%);
+}
+.slide-text {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  padding: 0 40px;
+  max-width: 520px;
+}
+.slide-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.slide-text h2 {
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  line-height: 1.15;
+  margin-bottom: 8px;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.slide-text p {
+  font-size: clamp(0.82rem, 1.2vw, 0.92rem);
+  color: #d4d4d8;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.slide-text .btn {
+  background: #fff;
+  color: #09090b;
+  padding: 8px 18px;
+  font-size: 0.82rem;
+}
+.slide-text .btn:hover {
+  background: #f4f4f5;
+  box-shadow: 0 8px 20px rgba(255, 255, 255, 0.18);
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(9, 9, 11, 0.55);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.arrow:hover {
+  background: #fff;
+  color: #09090b;
+}
+.arrow.left { left: 24px; }
+.arrow.right { right: 24px; }
+
+.dots {
+  position: absolute;
+  bottom: 24px;
+  left: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 3;
+}
+.dots button {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  padding: 0;
+  transition: var(--transition);
+}
+.dots button.on {
+  background: #fff;
+  width: 48px;
+}
+
+@media (max-width: 768px) {
+  .slide-text { padding: 0 28px; max-width: 85%; }
+  .arrow { display: none; }
+  .dots { left: 28px; }
+}
 </style>

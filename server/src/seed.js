@@ -3,38 +3,175 @@ const bcrypt = require('bcryptjs');
 const db = require('./db');
 const { slugify } = require('./middleware');
 
-// Sample images are real files in server/public/assets (served at /assets/...).
-// Regenerate them with: node scripts/generate-images.js. Replace anything from the Admin panel.
-const productImage = (slug) => `/assets/products/${slug}.svg`;
+const productImage = (slug) => `/assets/products/${slug}.jpg`;
 
-const categories = ['Electronics', 'Fashion', 'Home & Living', 'Beauty'];
+const categories = [
+  'LEGO & Building',
+  'Remote Control & Vehicles',
+  'Plush & Soft Toys',
+  'Action Figures & Heroes',
+  'Montessori & Wooden',
+  'STEM & Learning',
+  'Board Games & Puzzles',
+];
 
 const products = [
-  ['Wireless Headphones', 'Electronics', 249, 329, 40, 1, 'Over-ear Bluetooth headphones with active noise cancelling and 30-hour battery life.', '#4f46e5', '#06b6d4'],
-  ['Smart Watch Series 5', 'Electronics', 599, 699, 25, 1, 'Fitness tracking, heart-rate monitor, GPS and a bright always-on display.', '#0f172a', '#6366f1'],
-  ['Portable Power Bank 20,000mAh', 'Electronics', 129, null, 80, 0, 'Fast-charging power bank with dual USB-C ports.', '#059669', '#34d399'],
-  ['Bluetooth Speaker', 'Electronics', 179, 219, 3, 1, 'Waterproof 360° speaker with deep bass and 12-hour playtime.', '#be123c', '#fb7185'],
-  ['Classic Cotton T-Shirt', 'Fashion', 59, null, 120, 0, 'Soft 100% cotton crew-neck tee in a relaxed everyday fit.', '#d97706', '#fbbf24'],
-  ['Leather Messenger Bag', 'Fashion', 289, 349, 18, 1, 'Genuine leather bag with padded laptop compartment.', '#78350f', '#b45309'],
-  ['Running Sneakers', 'Fashion', 219, null, 45, 1, 'Lightweight breathable sneakers with cushioned sole.', '#1d4ed8', '#60a5fa'],
-  ['Aroma Diffuser', 'Home & Living', 99, 129, 60, 0, 'Ultrasonic essential-oil diffuser with soft LED mood light.', '#7c3aed', '#c4b5fd'],
-  ['Ceramic Dinner Set (16 pcs)', 'Home & Living', 349, null, 14, 0, 'Elegant ceramic plates and bowls, dishwasher and microwave safe.', '#0f766e', '#5eead4'],
-  ['Throw Blanket', 'Home & Living', 89, null, 70, 0, 'Ultra-soft woven throw blanket for sofa or bed.', '#9a3412', '#fdba74'],
-  ['Vitamin C Face Serum', 'Beauty', 79, 99, 90, 1, 'Brightening serum with 15% Vitamin C and hyaluronic acid.', '#db2777', '#f9a8d4'],
-  ['Oud Perfume 50ml', 'Beauty', 199, null, 35, 1, 'Rich long-lasting oud fragrance with amber and musk notes.', '#422006', '#a16207'],
+  [
+    'LEGO Technic Supercar Builder Set',
+    'LEGO & Building',
+    249,
+    299,
+    35,
+    1,
+    'Authentic high-precision supercar building kit with working pistons, steering, and aerodynamic chassis. Perfect for builders and sports car fans.',
+    'Ages 8+',
+  ],
+  [
+    'High-Speed 4WD RC Monster Truck',
+    'Remote Control & Vehicles',
+    179,
+    219,
+    28,
+    1,
+    'All-terrain heavy-duty radio-controlled monster truck with shock absorbers, 2.4GHz remote control, and rechargeable lithium battery.',
+    'Ages 6+',
+  ],
+  [
+    'Giant Fluffy Cuddle Teddy Bear (75cm)',
+    'Plush & Soft Toys',
+    129,
+    159,
+    45,
+    1,
+    'Ultra-soft hypoallergenic jumbo plush teddy bear. Extra fluffy stuffing makes it the warmest bedtime companion and birthday gift.',
+    'All Ages',
+  ],
+  [
+    'Ultimate Superhero Action Figure Deluxe',
+    'Action Figures & Heroes',
+    89,
+    110,
+    60,
+    1,
+    'Articulated superhero collector figure with interactive light-up chest emblem, interchangeable weapons, and battle armor.',
+    'Ages 4+',
+  ],
+  [
+    'Montessori Wooden Train & Bridge Track (80 Pcs)',
+    'Montessori & Wooden',
+    199,
+    249,
+    22,
+    1,
+    'Natural solid beechwood train set featuring tracks, bridges, magnetic train cars, trees, and traffic signs. Certified non-toxic finish.',
+    'Ages 3+',
+  ],
+  [
+    'Family Board Game Classic Edition',
+    'Board Games & Puzzles',
+    119,
+    139,
+    40,
+    0,
+    'The timeless family property trading strategy game with metallic game tokens, currency, and premium illustrated game board.',
+    'Ages 8+',
+  ],
+  [
+    'Diecast Metal Racing Model Car 1:18',
+    'Remote Control & Vehicles',
+    159,
+    189,
+    18,
+    1,
+    'Collector-grade precision die-cast metal sports car with opening butterfly doors, detailed interior, rubber tires, and display stand.',
+    'Ages 5+',
+  ],
+  [
+    'Sweet Bunny Soft Cuddle Plushie',
+    'Plush & Soft Toys',
+    69,
+    89,
+    55,
+    0,
+    'Super silky pastel bunny with long floppy ears and gentle rattle sound. Tested to the highest child safety standards.',
+    'Ages 0+',
+  ],
+  [
+    '3D Magnetic Building Tiles Creativity Kit (100 Pcs)',
+    'LEGO & Building',
+    149,
+    179,
+    38,
+    1,
+    'Vibrant translucent magnetic geometric tiles allowing kids to construct 3D castles, rocket ships, towers, and architectural wonders.',
+    'Ages 3+',
+  ],
+  [
+    'Interactive Walking & Roaring T-Rex Dinosaur',
+    'Action Figures & Heroes',
+    169,
+    199,
+    24,
+    1,
+    'Electronic lifelike Tyrannosaurus Rex with realistic roaring sound effects, glowing LED eyes, and mechanized walking movement.',
+    'Ages 4+',
+  ],
+  [
+    'STEM Robotics & Solar Experiment Science Kit',
+    'STEM & Learning',
+    139,
+    169,
+    30,
+    0,
+    'Hands-on educational kit to build 12 different working solar and battery powered robots. Teaches renewable energy and engineering basics.',
+    'Ages 8+',
+  ],
+  [
+    'Montessori Wooden Pastel Rainbow Stacker',
+    'Montessori & Wooden',
+    89,
+    109,
+    42,
+    0,
+    'Handmade wooden nesting arches in soothing Scandinavian pastel tones. Encourages open-ended creative play and fine motor development.',
+    'Ages 1+',
+  ],
 ];
 
 const banners = [
-  ['Latest Electronics', 'Headphones, smart watches and speakers at unbeatable prices.', '/assets/banners/banner-electronics.svg', '/products?category=electronics', 'Shop electronics'],
-  ['Style That Moves', 'Bags, sneakers and everyday fashion for the whole season.', '/assets/banners/banner-fashion.svg', '/products?category=fashion', 'Shop fashion'],
-  ['Beauty & Home', 'Signature fragrances, skincare and cosy home essentials.', '/assets/banners/banner-beauty-home.svg', '/products?category=beauty', 'Shop beauty'],
+  [
+    'The Ultimate Toy Kingdom',
+    'Explore authentic LEGO, remote control cars, and cuddly plushies with fast Doha delivery.',
+    '/assets/banners/banner-toys-hero.jpg',
+    '/products',
+    'Explore All Toys',
+  ],
+  [
+    'Montessori & STEM Play',
+    'Inspire curious minds with sustainable wooden tracks, building blocks, and robotics kits.',
+    '/assets/banners/banner-stem-learning.jpg',
+    '/products?category=montessori-wooden',
+    'Shop Educational',
+  ],
+  [
+    'Heroes & Cuddle Buddies',
+    'Deluxe superhero figures and ultra-soft plush companions for bedtime and big adventures.',
+    '/assets/banners/banner-action-plush.jpg',
+    '/products?category=plush-soft-toys',
+    'Shop Plush & Figures',
+  ],
 ];
 
 function seedBanners() {
-  if (db.prepare('SELECT COUNT(*) AS n FROM banners').get().n > 0) return;
-  const ins = db.prepare('INSERT INTO banners (title, subtitle, image, link, button_text, sort_order) VALUES (?, ?, ?, ?, ?, ?)');
-  banners.forEach((b, i) => ins.run(...b, i));
-  console.log('Sample banners seeded');
+  if (db.prepare('SELECT COUNT(*) AS n FROM banners').get().n === 0) {
+    const ins = db.prepare(
+      'INSERT INTO banners (title, subtitle, image, link, button_text, sort_order) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    banners.forEach((b, i) => ins.run(...b, i));
+  } else {
+    const updB = db.prepare('UPDATE banners SET image = ?, title = ?, subtitle = ? WHERE link = ?');
+    banners.forEach((b) => updB.run(b[2], b[0], b[1], b[3]));
+  }
 }
 
 function ensureSeed() {
@@ -48,32 +185,38 @@ function ensureSeed() {
     console.log(`Admin created: ${adminEmail}`);
   }
 
+  try {
+    db.exec("ALTER TABLE products ADD COLUMN age_range TEXT DEFAULT 'Ages 3+'");
+  } catch (e) {}
+
   seedBanners();
 
-  // Upgrade databases created by the first version (inline gradient placeholders -> image files).
-  const upd = db.prepare("UPDATE products SET image = ? WHERE slug = ? AND image LIKE 'data:image/svg+xml%'");
-  for (const [title] of products) upd.run(productImage(slugify(title)), slugify(title));
+  if (db.prepare('SELECT COUNT(*) AS n FROM products').get().n === 0) {
+    const insCat = db.prepare('INSERT OR IGNORE INTO categories (name, slug) VALUES (?, ?)');
+    categories.forEach((c) => insCat.run(c, slugify(c)));
 
-  if (db.prepare('SELECT COUNT(*) AS n FROM products').get().n > 0) return;
-
-  const insCat = db.prepare('INSERT OR IGNORE INTO categories (name, slug) VALUES (?, ?)');
-  categories.forEach((c) => insCat.run(c, slugify(c)));
-
-  const insProd = db.prepare(
-    `INSERT INTO products (title, slug, description, price, compare_at_price, image, category_id, stock, featured)
-     VALUES (?, ?, ?, ?, ?, ?, (SELECT id FROM categories WHERE name = ?), ?, ?)`
-  );
-  db.transaction(() => {
-    for (const [title, cat, price, cmp, stock, featured, desc, c1, c2] of products) {
-      insProd.run(title, slugify(title), desc, price, cmp, productImage(slugify(title)), cat, stock, featured);
-    }
-  })();
-  console.log('Sample catalog seeded');
+    const insProd = db.prepare(
+      `INSERT INTO products (title, slug, description, price, compare_at_price, image, category_id, stock, featured, age_range)
+       VALUES (?, ?, ?, ?, ?, ?, (SELECT id FROM categories WHERE name = ?), ?, ?, ?)`
+    );
+    db.transaction(() => {
+      for (const [title, cat, price, cmp, stock, featured, desc, age] of products) {
+        insProd.run(
+          title,
+          slugify(title),
+          desc,
+          price,
+          cmp,
+          productImage(slugify(title)),
+          cat,
+          stock,
+          featured,
+          age
+        );
+      }
+    })();
+    console.log('Sample toy catalog seeded');
+  }
 }
 
 module.exports = { ensureSeed };
-
-if (require.main === module) {
-  ensureSeed();
-  console.log('Seed done');
-}

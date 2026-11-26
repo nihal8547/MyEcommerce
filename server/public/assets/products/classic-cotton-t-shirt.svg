@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fcd34d"/></linearGradient>
-  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0f172a" flood-opacity=".25"/></filter>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf8"/><stop offset="1" stop-color="#f2eee9"/></linearGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000000" flood-opacity=".12"/></filter>
 </defs>
 <rect width="800" height="800" fill="url(#bg)"/>
-<circle cx="400" cy="400" r="300" fill="#fff" opacity=".35"/>
-<ellipse cx="400" cy="650" rx="220" ry="22" fill="#0f172a" opacity=".13"/>
+<circle cx="400" cy="400" r="320" fill="#ffffff" opacity=".6"/>
+<ellipse cx="400" cy="650" rx="230" ry="24" fill="#000000" opacity=".07"/>
 <g filter="url(#sh)">
-    <path d="M300 220 Q400 290 500 220 L615 295 L560 385 L515 350 L515 590 L285 590 L285 350 L240 385 L185 295 Z" fill="#f59e0b"/>
-    <path d="M300 220 Q400 290 500 220 Q400 330 300 220 Z" fill="#b45309"/>
-    <path d="M285 350 L285 590 M515 350 L515 590" stroke="#d97706" stroke-width="4" opacity=".6"/>
-    <rect x="360" y="410" width="80" height="80" rx="14" fill="#fff" opacity=".85"/></g>
+    <path d="M300 220 Q400 280 500 220 L620 295 L565 390 L515 355 L515 595 L285 595 L285 355 L235 390 L180 295 Z" fill="#27272a"/>
+    <path d="M300 220 Q400 280 500 220 Q400 325 300 220 Z" fill="#18181b"/>
+    <path d="M285 355 L285 595 M515 355 L515 595" stroke="#3f3f46" stroke-width="3" opacity=".6"/>
+    <rect x="360" y="380" width="80" height="60" rx="10" fill="#c5a880" opacity=".2"/></g>
 </svg>

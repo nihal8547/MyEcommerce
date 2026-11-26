@@ -62,6 +62,7 @@ function parseBody(b, partial = false) {
   if (b.stock !== undefined) out.stock = parseInt(b.stock) || 0;
   if (b.featured !== undefined) out.featured = b.featured ? 1 : 0;
   if (b.active !== undefined) out.active = b.active ? 1 : 0;
+  if (b.age_range !== undefined) out.age_range = String(b.age_range || '').trim();
   if (!partial && (!out.title || !(out.price >= 0))) return null;
   if (out.price !== undefined && !(out.price >= 0)) return null;
   return out;
@@ -73,10 +74,10 @@ router.post('/', requireAdmin, (req, res) => {
   const slug = uniqueSlug('products', d.title);
   const info = db
     .prepare(
-      `INSERT INTO products (title, slug, description, price, compare_at_price, image, category_id, stock, featured, active)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO products (title, slug, description, price, compare_at_price, image, category_id, stock, featured, active, age_range)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(d.title, slug, d.description || '', d.price, d.compare_at_price ?? null, d.image ?? null, d.category_id ?? null, d.stock ?? 0, d.featured ?? 0, d.active ?? 1);
+    .run(d.title, slug, d.description || '', d.price, d.compare_at_price ?? null, d.image ?? null, d.category_id ?? null, d.stock ?? 0, d.featured ?? 0, d.active ?? 1, d.age_range || 'Ages 3+');
   res.status(201).json({ product: db.prepare(`${SELECT} WHERE p.id = ?`).get(info.lastInsertRowid) });
 });
 
@@ -92,6 +93,25 @@ router.put('/:id', requireAdmin, (req, res) => {
     db.prepare(`UPDATE products SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(...keys.map((k) => d[k]), id);
   }
   res.json({ product: db.prepare(`${SELECT} WHERE p.id = ?`).get(id) });
+});
+
+router.patch('/:id/stock', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const stock = parseInt(req.body.stock);
+  if (isNaN(stock) || stock < 0) return res.status(400).json({ error: 'Valid stock count is required' });
+  db.prepare('UPDATE products SET stock = ? WHERE id = ?').run(stock, id);
+  res.json({ ok: true, stock });
+});
+
+router.patch('/:id/toggle', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const { field } = req.body || {};
+  if (field !== 'featured' && field !== 'active') return res.status(400).json({ error: 'Invalid field' });
+  const curr = db.prepare(`SELECT ${field} FROM products WHERE id = ?`).get(id);
+  if (!curr) return res.status(404).json({ error: 'Not found' });
+  const newVal = curr[field] ? 0 : 1;
+  db.prepare(`UPDATE products SET ${field} = ? WHERE id = ?`).run(newVal, id);
+  res.json({ ok: true, [field]: newVal });
 });
 
 router.delete('/:id', requireAdmin, (req, res) => {

@@ -18,6 +18,8 @@ services:
     volumes:
       - shop-data:/app/data        # SQLite database
       - shop-uploads:/app/uploads  # product images
+      - ./server/public:/app/public # static assets
+      - ./server/src:/app/src      # live code reload
 
   web:
     build: ./frontend
